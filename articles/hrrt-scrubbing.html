@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">lims2sra</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -129,10 +129,10 @@ masked.</p>
 <div class="section level2">
 <h2 id="set-up-the-environment">1. Set up the environment<a class="anchor" aria-label="anchor" href="#set-up-the-environment"></a>
 </h2>
-<p>Once, on the Linux machine (conda is found by
-<code><a href="../reference/conda_bin.html">conda_bin()</a></code>; set
-<code>options(lims2sra.conda = "/path/to/conda")</code> if it is
-somewhere else):</p>
+<p>Once, on the Linux machine (if conda is not found, set
+<code>options(lims2sra.conda = "/path/to/conda")</code>; sra2lab’s
+<code>sra2lab.conda</code> option works too, see “Finding conda” in
+<code><a href="../reference/setup_conda_hrrt.html">?setup_conda_hrrt</a></code>):</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://bjklab.github.io/lims2sra/">lims2sra</a></span><span class="op">)</span></span>
 <span></span>

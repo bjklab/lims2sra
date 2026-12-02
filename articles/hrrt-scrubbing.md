@@ -39,10 +39,10 @@ both are masked.
 
 ## 1. Set up the environment
 
-Once, on the Linux machine (conda is found by
-[`conda_bin()`](https://bjklab.github.io/lims2sra/reference/conda_bin.md);
-set `options(lims2sra.conda = "/path/to/conda")` if it is somewhere
-else):
+Once, on the Linux machine (if conda is not found, set
+`options(lims2sra.conda = "/path/to/conda")`; sra2lab’s `sra2lab.conda`
+option works too, see “Finding conda” in
+[`?setup_conda_hrrt`](https://bjklab.github.io/lims2sra/reference/setup_conda_hrrt.md)):
 
 ``` r
 

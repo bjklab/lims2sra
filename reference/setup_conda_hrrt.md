@@ -54,14 +54,34 @@ systems too, but cannot scrub there, so `setup_conda_hrrt()` and
 stop with an error anywhere else (macOS included): run them on a Linux
 server or cluster.
 
-The conda executable is found by
-[`conda_bin()`](https://bjklab.github.io/lims2sra/reference/conda_bin.md).
-
 Before creating anything, `setup_conda_hrrt()` checks (with
 `conda env list`) whether an environment named `env_name` already
 exists. If it does, the function stops with an error and leaves that
 environment untouched, unless `overwrite = TRUE`, in which case the
 existing environment is removed (`conda env remove`) and created again.
+
+## Finding conda
+
+`conda` is often a shell function rather than a program on the `PATH`,
+so it may not be visible to R. lims2sra looks for the conda executable,
+in order, in:
+
+1.  the `lims2sra.conda` option, e.g.
+    `options(lims2sra.conda = "/opt/miniconda3/bin/conda")`;
+
+2.  the `sra2lab.conda` option, so that one setting serves both lims2sra
+    and [sra2lab](https://github.com/bjklab/sra2lab);
+
+3.  the Miniconda location `~/miniconda3/bin/conda`;
+
+4.  the `CONDA_EXE` environment variable, set by `conda init`;
+
+5.  `conda` on the `PATH`.
+
+The same applies to
+[`document_conda_hrrt()`](https://bjklab.github.io/lims2sra/reference/document_conda_hrrt.md)
+and
+[`hrrt_local()`](https://bjklab.github.io/lims2sra/reference/hrrt_local.md).
 
 ## The HRRT database
 

@@ -15,7 +15,7 @@ HRRT's human k-mer database into the environment and runs HRRT's own test."></he
 
     <a class="navbar-brand me-2" href="../index.html">lims2sra</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -106,12 +106,26 @@ database into the environment, and run HRRT's test (<code>scrub.sh test</code>).
 too, but cannot scrub there, so <code>setup_conda_hrrt()</code> and <code><a href="hrrt_local.html">hrrt_local()</a></code>
 stop with an error anywhere else (macOS included): run them on a Linux
 server or cluster.</p>
-<p>The conda executable is found by <code><a href="conda_bin.html">conda_bin()</a></code>.</p>
 <p>Before creating anything, <code>setup_conda_hrrt()</code> checks (with
 <code>conda env list</code>) whether an environment named <code>env_name</code> already exists.
 If it does, the function stops with an error and leaves that environment
 untouched, unless <code>overwrite = TRUE</code>, in which case the existing
 environment is removed (<code>conda env remove</code>) and created again.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="finding-conda">Finding conda<a class="anchor" aria-label="anchor" href="#finding-conda"></a></h2>
+
+
+<p><code>conda</code> is often a shell function rather than a program on the <code>PATH</code>, so
+it may not be visible to R. lims2sra looks for the conda executable, in
+order, in:</p><ol><li><p>the <code>lims2sra.conda</code> option, e.g.
+<code>options(lims2sra.conda = "/opt/miniconda3/bin/conda")</code>;</p></li>
+<li><p>the <code>sra2lab.conda</code> option, so that one setting serves both
+lims2sra and <a href="https://github.com/bjklab/sra2lab" class="external-link">sra2lab</a>;</p></li>
+<li><p>the Miniconda location <code>~/miniconda3/bin/conda</code>;</p></li>
+<li><p>the <code>CONDA_EXE</code> environment variable, set by <code>conda init</code>;</p></li>
+<li><p><code>conda</code> on the <code>PATH</code>.</p></li>
+</ol><p>The same applies to <code><a href="document_conda_hrrt.html">document_conda_hrrt()</a></code> and <code><a href="hrrt_local.html">hrrt_local()</a></code>.</p>
     </div>
     <div class="section level2">
     <h2 id="the-hrrt-database">The HRRT database<a class="anchor" aria-label="anchor" href="#the-hrrt-database"></a></h2>

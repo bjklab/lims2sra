@@ -39,8 +39,6 @@ on x86-64 only.
   : Document the human read scrubbing conda environment
 - [`hrrt_local()`](https://bjklab.github.io/lims2sra/reference/hrrt_local.md)
   : Scrub human reads from local paired-end FASTQ files
-- [`conda_bin()`](https://bjklab.github.io/lims2sra/reference/conda_bin.md)
-  : Locate the conda executable
 
 ## BioSample templates
 
