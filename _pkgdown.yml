@@ -29,6 +29,16 @@ reference:
       metadata tables for an NCBI SRA submission.
     contents:
       - prepare_sra_metadata
+  - title: Scrub human reads
+    desc: >
+      Mask human reads in local metagenomic FASTQ files with NCBI's Human
+      Read Removal Tool (HRRT) before an SRA upload, in a conda
+      environment. Linux on x86-64 only.
+    contents:
+      - setup_conda_hrrt
+      - document_conda_hrrt
+      - hrrt_local
+      - conda_bin
   - title: BioSample templates
     desc: >
       The column layouts of the NCBI BioSample packages that
@@ -37,7 +47,7 @@ reference:
       - biosample_templates
   - title: Example data
     desc: >
-      Made-up LIMS sample reports, installed with the package.
+      Subsets of two LabVantage sample reports, installed with the package.
     contents:
       - lims_example
   - title: Package
@@ -55,4 +65,5 @@ articles:
     navbar: SRA workflows
     contents:
       - metagenome-workflow
+      - hrrt-scrubbing
       - microbe-workflow

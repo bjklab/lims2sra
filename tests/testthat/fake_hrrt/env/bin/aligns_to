@@ -1,0 +1,15 @@
+#!/usr/bin/env python3
+# A stand-in for HRRT's aligns_to: reports the spot number of every FASTA
+# record whose sequence contains GGGGGGGGGG (the "human" reads of the tests).
+import sys
+args = sys.argv[1:]
+fasta = [a for i, a in enumerate(args)
+         if not a.startswith("-") and (i == 0 or args[i - 1] not in ("-db", "-num_threads"))][-1]
+spot = None
+with open(fasta) as f:
+    for line in f:
+        line = line.rstrip()
+        if line.startswith(">"):
+            spot = line[1:]
+        elif "GGGGGGGGGG" in line:
+            print(spot)

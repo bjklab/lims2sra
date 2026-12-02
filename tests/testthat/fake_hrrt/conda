@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# A stand-in for conda, for testing lims2sra's HRRT functions without conda
+# or HRRT. Environments are directories in $FAKE_CONDA_ROOT/envs; `create`
+# copies $FAKE_CONDA_ROOT/template (a fake HRRT environment) into one.
+root="$FAKE_CONDA_ROOT"
+echo "$*" >> "$root/calls.log"
+case "$1" in
+  env)
+    case "$2" in
+      list)
+        echo "# conda environments:"
+        echo "base    $root"
+        for d in "$root"/envs/*/; do
+          [ -d "$d" ] && echo "$(basename "$d")    ${d%/}"
+        done
+        true ;;
+      export) printf 'name: %s\ndependencies:\n  - sra-human-scrubber=2.2.1\n' "$4" ;;
+      remove) rm -rf "$root/envs/$4" ;;
+    esac ;;
+  create)
+    mkdir -p "$root/envs"
+    cp -R "$root/template" "$root/envs/$3" ;;
+  run)
+    shift
+    while [ "${1#-}" != "$1" ]; do
+      if [ "$1" = "-n" ]; then env=$2; shift 2; else shift; fi
+    done
+    export CONDA_PREFIX="$root/envs/$env"
+    export PATH="$CONDA_PREFIX/bin:$PATH"
+    exec "$@" ;;
+esac

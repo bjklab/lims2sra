@@ -254,46 +254,16 @@ prepare_sra_metadata <- function(input_xlsx,
   report$filename2 <- paste0(report$Sample, "_R2.fastq.gz")
 
   if (!is.null(fastq_dir)) {
-    # Discover read files by their R1/R2 designator, e.g.
-    # S_250917_01842_S294_R1_001.fastq.gz (Illumina/bcl2fastq naming). A file
-    # matches a sample when the text before "_R1"/"_R2" is the Sample ID, alone
-    # or followed by "_" and anything else ("_S294", "_S572_L001"). The "_"
-    # keeps sample S-1 from claiming the files of sample S-10.
-    fq_files <- list.files(fastq_dir, pattern = "_R[12](_001)?\\.f(ast)?q(\\.gz)?$")
-    fq_read  <- sub("^.*_R([12])(_001)?\\.f(ast)?q(\\.gz)?$", "\\1", fq_files)
-    fq_stem  <- sub("_R[12](_001)?\\.f(ast)?q(\\.gz)?$", "", fq_files)
-    fq_samples <- unique(fq_stem)
+    # Discover read files by their R1/R2 designator (see match_fastq_pairs()).
     samples <- as.character(report$Sample)
+    pairs <- match_fastq_pairs(samples, fastq_dir)
+    r1 <- pairs$r1
+    r2 <- pairs$r2
 
-    # Assign each stem to its longest matching Sample ID, so that S_1_2_S5
-    # belongs to sample S_1_2 even if the report also has a sample S_1.
-    stem_sample <- vapply(fq_samples, function(stem) {
-      hits <- samples[stem == samples | startsWith(stem, paste0(samples, "_"))]
-      if (length(hits)) hits[which.max(nchar(hits))] else NA_character_
-    }, character(1), USE.NAMES = FALSE)
-
-    stem_reads <- function(read) {
-      idx <- fq_read == read
-      fq_files[idx][match(fq_samples, fq_stem[idx])]
-    }
-    stem_r1 <- stem_reads("1")
-    stem_r2 <- stem_reads("2")
-
-    # Take R1 and R2 from the same stem, preferring a complete pair and then the
-    # shortest stem (an exact match to the Sample ID comes first).
-    stem_complete <- !is.na(stem_r1) & !is.na(stem_r2)
-    stem_order <- order(!stem_complete, nchar(fq_samples))
-    chosen <- stem_order[match(samples, stem_sample[stem_order])]
-    r1 <- stem_r1[chosen]
-    r2 <- stem_r2[chosen]
-
-    paired <- stem_sample[stem_complete & !is.na(stem_sample)]
-    multi <- unique(paired[duplicated(paired)])
-    if (length(multi)) {
-      warning(length(multi), " sample(s) match more than one pair of FASTQ ",
-              "files in ", fastq_dir, "; only one pair was used for each: ",
-              paste(utils::head(multi, 10), collapse = ", "),
-              if (length(multi) > 10) ", ..." else "", call. = FALSE)
+    if (length(pairs$multi)) {
+      warning(length(pairs$multi), " sample(s) match more than one pair of ",
+              "FASTQ files in ", fastq_dir, "; only one pair was used for ",
+              "each: ", head_list(pairs$multi), call. = FALSE)
     }
 
     has_r1 <- !is.na(r1)
@@ -302,15 +272,11 @@ prepare_sra_metadata <- function(input_xlsx,
     report$filename2[has_r2] <- r2[has_r2]
 
     # Report how well the sample names overlap, using the matches found above.
-    xlsx_found <- samples %in% stem_sample
-    fq_found <- !is.na(stem_sample)
-    count_pct <- function(found) {
-      sprintf("%d of %d (%.1f%%)", sum(found), length(found),
-              if (length(found)) 100 * mean(found) else 0)
-    }
     message("Sample name matches between input_xlsx and fastq_dir:\n",
-            "  input_xlsx samples found in fastq_dir: ", count_pct(xlsx_found), "\n",
-            "  fastq_dir samples found in input_xlsx: ", count_pct(fq_found))
+            "  input_xlsx samples found in fastq_dir: ",
+            count_pct(pairs$id_found), "\n",
+            "  fastq_dir samples found in input_xlsx: ",
+            count_pct(pairs$stem_found))
 
     incomplete <- !(has_r1 & has_r2)
     if (any(incomplete)) {

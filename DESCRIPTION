@@ -1,7 +1,7 @@
 Package: lims2sra
 Type: Package
 Title: Summarize LIMS Sample Reports and Generate SRA Submissions
-Version: 0.2.0
+Version: 0.3.0
 Authors@R:
     person("Brendan J.", "Kelly", email = "brendank@upenn.edu",
            role = c("aut", "cre"))
@@ -10,8 +10,10 @@ Description: Works with common-format LIMS sample reports (one row per
     collection event (subject, sample type and collection date), subject,
     sample type, collection date or microbial species; plots a cohort's
     sampling timeline and heatmaps of aliquot, collection event and
-    subject counts; and converts reports into metadata for SRA BioSamples
-    (Microbe or Metagenome packages).
+    subject counts; masks human reads in local metagenomic FASTQ files
+    with NCBI's Human Read Removal Tool before an SRA upload; and converts
+    reports into metadata for SRA BioSamples (Microbe or Metagenome
+    packages).
 URL: https://bjklab.github.io/lims2sra/, https://github.com/bjklab/lims2sra
 BugReports: https://github.com/bjklab/lims2sra/issues
 Depends:
@@ -29,7 +31,8 @@ Imports:
 Suggests:
     knitr,
     rmarkdown,
-    testthat (>= 3.0.0)
+    testthat (>= 3.0.0),
+    withr
 VignetteBuilder: knitr
 License: MIT + file LICENSE
 Encoding: UTF-8
