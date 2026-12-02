@@ -1,0 +1,13 @@
+pandoc: 3.8.3
+pkgdown: 2.2.1
+pkgdown_sha: ~
+articles:
+  lims-aggregate: lims-aggregate.html
+  lims-heatmap: lims-heatmap.html
+  lims-timeline: lims-timeline.html
+  metagenome-workflow: metagenome-workflow.html
+  microbe-workflow: microbe-workflow.html
+last_built: 2026-12-02T20:02Z
+urls:
+  reference: https://bjklab.github.io/lims2sra/reference
+  article: https://bjklab.github.io/lims2sra/articles
