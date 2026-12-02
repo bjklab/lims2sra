@@ -1,0 +1,251 @@
+---
+title: "Combining and summarizing LIMS reports"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Combining and summarizing LIMS reports}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+options(tibble.width = Inf, tibble.print_max = 10)
+```
+
+A LIMS sample report lists one row per physical aliquot: every tube, swab,
+culture, extract and isolate has its own barcode. That is the right level
+for finding a sample in the freezer, but not for most questions about a
+cohort, such as *how many perirectal swabs did each subject give?* or *on
+how many days was each subject sampled?* `lims_aggregate()` combines one
+or more reports into a clean table of aliquots, and summarizes it at the
+level you need.
+
+## The example reports
+
+lims2sra ships subsets of two LabVantage "IDSampleByStudy" exports (see
+`?lims_example`):
+
+* **`ID_GOL_Microbiome`**: axilla, groin, perirectal and stool swabs from
+  12 subjects, sampled on 5 to 9 days each. Primary specimens only.
+* **`ID_FACEMDRO`**: five subjects from a study of patients with a history
+  of multidrug-resistant organism (MDRO) infection and their hospital
+  rooms: stool, rectal, perirectal, throat, saliva and environmental swabs,
+  the bacterial cultures grown from them, and isolates, some with their
+  species.
+
+```{r paths}
+library(lims2sra)
+
+reports <- lims_example()
+basename(reports)
+```
+
+## Reading reports
+
+Give `lims_aggregate()` a path, a vector of paths, a directory of reports,
+a data frame you have already read, or a list of any of these. Excel
+(`.xlsx`, `.xls`), CSV and tab-delimited files are read.
+
+```{r aliquots}
+aliquots <- lims_aggregate(reports)
+aliquots
+```
+
+The aliquot table starts with standard columns, whatever your LIMS calls
+them:
+
+| column | from the report | |
+|---|---|---|
+| `specimen_id` | `Sample` | the aliquot barcode |
+| `study` | `Study` | |
+| `subject_id` | `External Participant ID` | |
+| `sample_type` | `Original Sample Type`, or else `Sample Type` | the specimen collected |
+| `aliquot_type` | `Sample Type` | what this aliquot is (e.g. a culture) |
+| `parent_id` | `Immediate Parent` | the aliquot it was derived from |
+| `collection_date` | `Collection Date` | a `Date` |
+| `microbial_species` | `Microbial Species` | |
+| `collection_event` | | subject, sample type and date |
+| `visit` | | the subject's 1st, 2nd, ... collection date |
+| `subject_day` | | days since the subject's first collection |
+| `report` | | the report the aliquot came from |
+
+followed by the reports' other columns, with snake_case names. If your
+reports use other column names, set them with `specimen_col`,
+`subject_col`, `study_col`, `type_col`, `original_type_col`, `date_col`,
+`species_col` and `parent_col`; only the barcode column is required.
+
+When reports are combined, an aliquot listed in more than one of them
+(e.g. in overlapping exports) is kept once, with a message; if the
+listings disagree, a warning names the barcodes.
+
+> Excel reports are read with column types guessed from every row, not
+> just the first 1000 as `readxl::read_excel()` does by default. In the
+> full FACEMDRO export, the first `Microbial Species` entry is on row
+> 1020, and the default would silently read the whole column as empty.
+
+### Sample type, aliquot type and lineage
+
+In FACEMDRO, most aliquots are not specimens but things grown from them:
+bacterial cultures, the isolates picked from those cultures, and cell
+pellets.
+
+```{r aliquot-types}
+facemdro <- aliquots[aliquots$study == "ID_FACEMDRO", ]
+sort(table(facemdro$aliquot_type), decreasing = TRUE)
+```
+
+A culture grown from a throat swab comes from the same collection as the
+swab itself. LabVantage records the specimen in "Original Sample Type",
+and `lims_aggregate()` uses it as `sample_type`, keeping the report's own
+"Sample Type" as `aliquot_type`. It also follows `parent_id` back to the
+specimen, which matters for isolates subcultured from other isolates,
+whose "Original Sample Type" is just "Bacterial Cell Iso". Here is one
+isolate, the culture it was picked from, and the swab that was cultured:
+
+```{r lineage}
+lineage <- function(id) {
+  out <- character()
+  while (!is.na(id)) {
+    out <- c(out, id)
+    id <- aliquots$parent_id[match(id, aliquots$specimen_id)]
+  }
+  aliquots[match(out, aliquots$specimen_id),
+           c("specimen_id", "aliquot_type", "sample_type", "parent_id",
+             "collection_date")]
+}
+isolates <- facemdro[facemdro$aliquot_type == "Bacterial Cell Iso" &
+                       !is.na(facemdro$parent_id), ]
+lineage(isolates$specimen_id[1])
+```
+
+All three have the same `sample_type`, subject and collection date, so
+they belong to one collection event. Set
+`use_original_type = FALSE` to use each aliquot's own "Sample Type"
+instead.
+
+A few isolates have no parent in the LIMS at all (their "Original Sample
+Type" is also "Bacterial Cell Iso"), so they keep "Bacterial Cell Iso" as
+their sample type, and form collection events of their own.
+
+## Levels
+
+The `by` argument sets the level of the summary:
+
+| `by` | one row per |
+|---|---|
+| `"aliquot"` (the default) | barcode |
+| `"collection_event"` | subject, sample type and collection date |
+| `"subject"` | subject (within study) |
+| `"sample_type"` | sample type |
+| `"collection_date"` | collection date |
+| `"microbial_species"` | microbial species |
+| `"study"` | study |
+
+Each summary counts the distinct aliquots, collection events, subjects,
+sample types, collection dates and (when the reports record them)
+microbial species in each row, with its first and last collection dates.
+
+```{r study}
+lims_aggregate(reports, by = "study")
+```
+
+### Collection events
+
+A collection event is one specimen collected from one subject on one day:
+the unique combination of subject, sample type and collection date. It is
+usually what a clinical protocol calls a "sample", however many aliquots,
+cultures or isolates it was split into.
+
+```{r events}
+events <- lims_aggregate(reports, by = "collection_event")
+events
+tapply(events$n_aliquots, events$study, mean)
+```
+
+In GOL, most swabs were stored as two aliquots; in FACEMDRO, a single
+environmental swab can lead to dozens of cultures and isolates.
+
+### Subjects
+
+```{r subjects}
+lims_aggregate(lims_example("gol"), by = "subject")
+```
+
+`n_collection_dates` is the number of visits; `first_collection_date` and
+`last_collection_date` give each subject's follow-up.
+
+### Sample types and dates
+
+```{r types}
+lims_aggregate(lims_example("facemdro"), by = "sample_type")
+lims_aggregate(lims_example("gol"), by = "collection_date")
+```
+
+### Microbial species
+
+FACEMDRO records the species of some isolates in "Microbial Species":
+
+```{r species}
+species <- lims_aggregate(lims_example("facemdro"),
+                          by = "microbial_species")
+species
+```
+
+Aliquots with no species form their own group (`NA`). Real LIMS data need
+checking: here "DUPLICATE" is a note typed into the species field, and
+"Staphylococcus aureus (MRSA)" might be counted with *Staphylococcus
+aureus*. Clean the aliquot table, and summarize it again (the aliquot
+table can be passed back to `lims_aggregate()`):
+
+```{r species-clean}
+fac <- lims_aggregate(lims_example("facemdro"))
+fac$microbial_species[fac$microbial_species == "DUPLICATE"] <- NA
+fac$microbial_species <- sub(" \\(MRSA\\)$", "", fac$microbial_species)
+lims_aggregate(fac, by = "microbial_species")
+```
+
+GOL records no species, so it cannot be summarized by species:
+
+```{r no-species, error = TRUE}
+lims_aggregate(lims_example("gol"), by = "microbial_species")
+```
+
+## Combining levels
+
+`by` takes several levels at once, for one row per combination. For
+example, the collection events and aliquots of each sample type from each
+GOL subject:
+
+```{r combined}
+lims_aggregate(lims_example("gol"), by = c("subject", "sample_type"))
+```
+
+or the specimens the FACEMDRO isolates of each species were grown from:
+
+```{r combined-species}
+lims_aggregate(fac, by = c("microbial_species", "sample_type"))
+```
+
+`by` can also name any column of the aliquot table, such as `aliquot_type`
+or `visit`:
+
+```{r columns}
+lims_aggregate(fac, by = c("sample_type", "aliquot_type"))
+```
+
+## Saving the summaries
+
+The results are ordinary tibbles; write them out with, for example,
+`writexl::write_xlsx()`:
+
+```{r save, eval = FALSE}
+writexl::write_xlsx(
+  list(aliquots = aliquots,
+       collection_events = events,
+       subjects = lims_aggregate(reports, by = "subject")),
+  "cohort_summary.xlsx"
+)
+```
+
+To see the cohort rather than tabulate it, see `vignette("lims-timeline")`
+and `vignette("lims-heatmap")`.

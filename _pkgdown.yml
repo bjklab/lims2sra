@@ -1,0 +1,58 @@
+url: https://bjklab.github.io/lims2sra/
+
+template:
+  bootstrap: 5
+
+navbar:
+  structure:
+    left: [intro, reference, articles]
+    right: [search, github]
+
+reference:
+  - title: Combine and summarize reports
+    desc: >
+      Read one or more LIMS sample reports into one row per aliquot, and
+      summarize them by collection event, subject, sample type, collection
+      date, microbial species or study.
+    contents:
+      - lims_aggregate
+  - title: Plot the cohort
+    desc: >
+      A cohort's sampling timeline, and heatmaps of aliquot, collection
+      event and subject counts across any two levels.
+    contents:
+      - lims_timeline
+      - lims_heatmap
+  - title: Prepare SRA submissions
+    desc: >
+      Turn a LIMS sample report into the BioSample attributes and SRA
+      metadata tables for an NCBI SRA submission.
+    contents:
+      - prepare_sra_metadata
+  - title: BioSample templates
+    desc: >
+      The column layouts of the NCBI BioSample packages that
+      prepare_sra_metadata() writes.
+    contents:
+      - biosample_templates
+  - title: Example data
+    desc: >
+      Made-up LIMS sample reports, installed with the package.
+    contents:
+      - lims_example
+  - title: Package
+    contents:
+      - lims2sra-package
+
+articles:
+  - title: Summarize and plot reports
+    navbar: Summarize and plot
+    contents:
+      - lims-aggregate
+      - lims-timeline
+      - lims-heatmap
+  - title: SRA submission workflows
+    navbar: SRA workflows
+    contents:
+      - metagenome-workflow
+      - microbe-workflow

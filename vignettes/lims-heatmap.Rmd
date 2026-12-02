@@ -1,0 +1,149 @@
+---
+title: "Heatmaps of LIMS counts"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Heatmaps of LIMS counts}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7,
+                      fig.height = 4.5, dpi = 96)
+```
+
+`lims_heatmap()` counts the aliquots, collection events, subjects (or
+other units) in every combination of two levels of a LIMS report, and
+draws the counts as a heatmap: what was collected from whom, when, and how
+much of it is in the freezer. It takes the same inputs as
+`lims_aggregate()` (see `vignette("lims-aggregate")`). The examples use the
+two reports installed with lims2sra (see `?lims_example`).
+
+## Rows, columns and fill
+
+Three arguments set the heatmap: `rows` and `cols` (the levels to cross)
+and `fill` (what to count in each cell). Each takes a level:
+
+| level | |
+|---|---|
+| `"aliquot"` | the aliquot barcode |
+| `"collection_event"` | one subject, sample type and collection date |
+| `"subject"` | ordered by first collection |
+| `"sample_type"`, `"collection_date"`, `"microbial_species"`, `"study"` | |
+| `"visit"` | the subject's 1st, 2nd, ... collection date |
+| `"subject_day"` | days since the subject's first collection |
+
+or any other column of the aliquot table, such as `"aliquot_type"` or
+`"status"`.
+
+By default, rows are subjects, columns are sample types, and each cell
+counts collection events: how many times each sample type was collected
+from each subject.
+
+```{r default, fig.alt = "Heatmap of the number of collection events of each swab type for each of 12 GOL subjects."}
+library(lims2sra)
+
+gol <- lims_example("gol")
+lims_heatmap(gol)
+```
+
+Empty cells (nothing collected) are light grey: some GOL visits had no
+stool swab. The count is written in each cell when there are at most 400
+cells; set `show_counts` to choose.
+
+## Counting other units
+
+Change `cols` and `fill` to count aliquots at each visit, to see how much
+material each visit left:
+
+```{r visits, fig.alt = "Heatmap of the number of aliquots per GOL subject at each visit."}
+lims_heatmap(gol, cols = "visit", fill = "aliquot")
+```
+
+or count subjects, here per sample type and calendar month (`date_unit`
+groups collection dates into weeks, months, quarters or years), to see
+enrolment over time:
+
+```{r months, fig.height = 3, fig.alt = "Heatmap of the number of GOL subjects sampled each month, by swab type."}
+lims_heatmap(gol, rows = "sample_type", cols = "collection_date",
+             fill = "subject", date_unit = "month")
+```
+
+Any column works: the `status` column shows how many aliquots of each type
+are still in circulation, and how many were disposed of:
+
+```{r status, fig.height = 3, fig.alt = "Heatmap of GOL aliquots by swab type and LIMS status."}
+lims_heatmap(gol, rows = "sample_type", cols = "status", fill = "aliquot")
+```
+
+In FACEMDRO, swabs were cultured and isolates picked from the cultures.
+Crossing `sample_type` (the specimen collected) with `aliquot_type` (what
+each aliquot is) shows what each specimen type was processed into:
+
+```{r processing, fig.height = 5, fig.alt = "Heatmap of FACEMDRO aliquots by the specimen type collected and the aliquot type: swabs, cultures, isolates and cells."}
+facemdro <- lims_example("facemdro")
+lims_heatmap(facemdro, rows = "sample_type", cols = "aliquot_type",
+             fill = "aliquot")
+```
+
+Environmental swabs led to by far the most cultures. The diagonal is the
+specimens themselves.
+
+## Panels
+
+`facet` splits the heatmap into panels. By default they are stacked and
+share the columns, and each panel shows only its own rows. Both studies,
+one panel each, counting the subjects sampled each month:
+
+```{r facet-study, fig.height = 5, fig.alt = "Heatmap of subjects sampled each month by sample type, one panel per study."}
+lims_heatmap(lims_example(), rows = "sample_type", cols = "collection_date",
+             fill = "subject", date_unit = "month", facet = "study")
+```
+
+FACEMDRO enrolled one or two subjects at a time; GOL enrolled most of its
+subjects in early 2026. Or one panel per FACEMDRO subject, counting the
+aliquots (specimens, cultures and isolates) of each sample type at each
+visit:
+
+```{r facet-subject, fig.height = 9, fig.alt = "Heatmap of FACEMDRO aliquots by sample type and visit, one panel per subject."}
+lims_heatmap(facemdro, rows = "sample_type", cols = "visit",
+             fill = "aliquot", facet = "subject", show_counts = FALSE)
+```
+
+Every subject was swabbed at nearly every visit, but the environmental
+swabs of some visits were cultured far more than others.
+
+`facet_direction = "horizontal"` places the panels side by side, sharing
+the rows, e.g. one panel per sample type:
+
+```{r facet-type, fig.alt = "Heatmap of GOL aliquots per subject and visit, with a panel for each swab type side by side."}
+lims_heatmap(gol, cols = "visit", fill = "aliquot",
+             facet = "sample_type", facet_direction = "horizontal")
+```
+
+## Isolate species
+
+For reports with species, `"microbial_species"` works like any other
+level. Keep only the aliquots with a species (and drop the "DUPLICATE"
+notes; see `vignette("lims-aggregate")`) to see which species were
+isolated from each subject:
+
+```{r species, fig.height = 3.5, fig.alt = "Heatmap of the number of FACEMDRO isolates of each species from each subject."}
+fac <- lims_aggregate(facemdro)
+isolates <- fac[!is.na(fac$microbial_species) &
+                  fac$microbial_species != "DUPLICATE", ]
+lims_heatmap(isolates, cols = "microbial_species", fill = "aliquot")
+```
+
+## The counts
+
+The counts behind the plot are in its `data`, one row per cell (`n` is
+`NA` for empty cells):
+
+```{r data}
+p <- lims_heatmap(gol)
+head(p$data)
+```
+
+For the same counts as a table, use `lims_aggregate()`, e.g.
+`lims_aggregate(gol, by = c("subject", "sample_type"))`.
