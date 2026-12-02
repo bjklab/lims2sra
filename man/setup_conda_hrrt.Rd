@@ -41,14 +41,29 @@ too, but cannot scrub there, so \code{setup_conda_hrrt()} and \code{\link[=hrrt_
 stop with an error anywhere else (macOS included): run them on a Linux
 server or cluster.
 
-The conda executable is found by \code{\link[=conda_bin]{conda_bin()}}.
-
 Before creating anything, \code{setup_conda_hrrt()} checks (with
 \verb{conda env list}) whether an environment named \code{env_name} already exists.
 If it does, the function stops with an error and leaves that environment
 untouched, unless \code{overwrite = TRUE}, in which case the existing
 environment is removed (\verb{conda env remove}) and created again.
 }
+\section{Finding conda}{
+
+\code{conda} is often a shell function rather than a program on the \code{PATH}, so
+it may not be visible to R. lims2sra looks for the conda executable, in
+order, in:
+\enumerate{
+\item the \code{lims2sra.conda} option, e.g.
+\code{options(lims2sra.conda = "/opt/miniconda3/bin/conda")};
+\item the \code{sra2lab.conda} option, so that one setting serves both
+lims2sra and \href{https://github.com/bjklab/sra2lab}{sra2lab};
+\item the Miniconda location \verb{~/miniconda3/bin/conda};
+\item the \code{CONDA_EXE} environment variable, set by \verb{conda init};
+\item \code{conda} on the \code{PATH}.
+}
+The same applies to \code{\link[=document_conda_hrrt]{document_conda_hrrt()}} and \code{\link[=hrrt_local]{hrrt_local()}}.
+}
+
 \section{The HRRT database}{
 
 HRRT identifies human reads with a database of k-mers found in human

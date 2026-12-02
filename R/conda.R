@@ -12,13 +12,26 @@
 #' stop with an error anywhere else (macOS included): run them on a Linux
 #' server or cluster.
 #'
-#' The conda executable is found by [conda_bin()].
-#'
 #' Before creating anything, `setup_conda_hrrt()` checks (with
 #' `conda env list`) whether an environment named `env_name` already exists.
 #' If it does, the function stops with an error and leaves that environment
 #' untouched, unless `overwrite = TRUE`, in which case the existing
 #' environment is removed (`conda env remove`) and created again.
+#'
+#' @section Finding conda:
+#' `conda` is often a shell function rather than a program on the `PATH`, so
+#' it may not be visible to R. lims2sra looks for the conda executable, in
+#' order, in:
+#' \enumerate{
+#'   \item the `lims2sra.conda` option, e.g.
+#'     `options(lims2sra.conda = "/opt/miniconda3/bin/conda")`;
+#'   \item the `sra2lab.conda` option, so that one setting serves both
+#'     lims2sra and [sra2lab](https://github.com/bjklab/sra2lab);
+#'   \item the Miniconda location `~/miniconda3/bin/conda`;
+#'   \item the `CONDA_EXE` environment variable, set by `conda init`;
+#'   \item `conda` on the `PATH`.
+#' }
+#' The same applies to [document_conda_hrrt()] and [hrrt_local()].
 #'
 #' @section The HRRT database:
 #' HRRT identifies human reads with a database of k-mers found in human
@@ -128,30 +141,14 @@ document_conda_hrrt <- function(env_name = "hrrt_env", write_yml = FALSE,
   invisible(out)
 }
 
-#' Locate the conda executable
-#'
-#' `conda` is often a shell function rather than a program on the `PATH`, so
-#' it may not be visible to R. The executable is looked up, in order, from:
-#' \enumerate{
-#'   \item the `lims2sra.conda` option, e.g.
-#'     `options(lims2sra.conda = "/opt/miniconda3/bin/conda")`;
-#'   \item `default`, the Miniconda location `~/miniconda3/bin/conda`;
-#'   \item the `CONDA_EXE` environment variable, set by `conda init`;
-#'   \item `conda` on the `PATH`.
-#' }
-#'
-#' @param default Path to try when the `lims2sra.conda` option is not set.
-#'
-#' @return The path to the conda executable. An error is raised if none is
-#'   found.
-#' @export
-#' @examples
-#' \dontrun{
-#' conda_bin()
-#' }
+# Locate the conda executable (see "Finding conda" in ?setup_conda_hrrt).
+# Internal, so it does not mask sra2lab::conda_bin() when both packages are
+# attached (e.g. by kmerverse); it also honours sra2lab's option, so one
+# setting serves both.
 conda_bin <- function(default = "~/miniconda3/bin/conda") {
   candidates <- c(
     getOption("lims2sra.conda", ""),
+    getOption("sra2lab.conda", ""),
     default,
     Sys.getenv("CONDA_EXE"),
     unname(Sys.which("conda"))
@@ -161,7 +158,8 @@ conda_bin <- function(default = "~/miniconda3/bin/conda") {
   if (length(found) == 0) {
     stop(
       "Could not find conda. Set `options(lims2sra.conda = ",
-      "\"/path/to/conda\")` or the CONDA_EXE environment variable.",
+      "\"/path/to/conda\")` (or sra2lab.conda) or the CONDA_EXE ",
+      "environment variable.",
       call. = FALSE
     )
   }

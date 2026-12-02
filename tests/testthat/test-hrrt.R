@@ -218,11 +218,15 @@ test_that("document_conda_hrrt() exports the environment", {
                "name: hrrt_env")
 })
 
-test_that("conda_bin() uses the lims2sra.conda option", {
+test_that("conda is found from the lims2sra.conda or sra2lab.conda option", {
   exe <- withr::local_tempfile()
-  file.create(exe)
-  withr::local_options(lims2sra.conda = exe)
+  other <- withr::local_tempfile()
+  file.create(c(exe, other))
+  withr::local_options(lims2sra.conda = NULL, sra2lab.conda = exe)
   expect_equal(conda_bin(), exe)
+  withr::local_options(lims2sra.conda = other)
+  expect_equal(conda_bin(), other)
+  expect_false("conda_bin" %in% getNamespaceExports("lims2sra"))
 })
 
 test_that("read files are matched to the right specimen", {

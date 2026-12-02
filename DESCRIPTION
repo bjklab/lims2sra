@@ -1,7 +1,7 @@
 Package: lims2sra
 Type: Package
 Title: Summarize LIMS Sample Reports and Generate SRA Submissions
-Version: 0.3.0
+Version: 0.3.1
 Authors@R:
     person("Brendan J.", "Kelly", email = "brendank@upenn.edu",
            role = c("aut", "cre"))

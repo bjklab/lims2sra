@@ -38,7 +38,6 @@ reference:
       - setup_conda_hrrt
       - document_conda_hrrt
       - hrrt_local
-      - conda_bin
   - title: BioSample templates
     desc: >
       The column layouts of the NCBI BioSample packages that
