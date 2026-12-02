@@ -10,8 +10,8 @@
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Summarize LIMS Sample Reports and Generate SRA Submissions">
-<meta name="description" content="Works with common-format LIMS sample reports (one row per aliquot). Combines one or more reports and summarizes them by aliquot, collection event (subject, sample type and collection date), subject, sample type, collection date or microbial species; plots a cohort's sampling timeline and heatmaps of aliquot, collection event and subject counts; and converts reports into metadata for SRA BioSamples (Microbe or Metagenome packages).">
-<meta property="og:description" content="Works with common-format LIMS sample reports (one row per aliquot). Combines one or more reports and summarizes them by aliquot, collection event (subject, sample type and collection date), subject, sample type, collection date or microbial species; plots a cohort's sampling timeline and heatmaps of aliquot, collection event and subject counts; and converts reports into metadata for SRA BioSamples (Microbe or Metagenome packages).">
+<meta name="description" content="Works with common-format LIMS sample reports (one row per aliquot). Combines one or more reports and summarizes them by aliquot, collection event (subject, sample type and collection date), subject, sample type, collection date or microbial species; plots a cohorts sampling timeline and heatmaps of aliquot, collection event and subject counts; masks human reads in local metagenomic FASTQ files with NCBIs Human Read Removal Tool before an SRA upload; and converts reports into metadata for SRA BioSamples (Microbe or Metagenome packages).">
+<meta property="og:description" content="Works with common-format LIMS sample reports (one row per aliquot). Combines one or more reports and summarizes them by aliquot, collection event (subject, sample type and collection date), subject, sample type, collection date or microbial species; plots a cohorts sampling timeline and heatmaps of aliquot, collection event and subject counts; masks human reads in local metagenomic FASTQ files with NCBIs Human Read Removal Tool before an SRA upload; and converts reports into metadata for SRA BioSamples (Microbe or Metagenome packages).">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="index.html">lims2sra</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -42,6 +42,7 @@
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>SRA workflows</h6></li>
     <li><a class="dropdown-item" href="articles/metagenome-workflow.html">Preparing an SRA submission of human metagenomes</a></li>
+    <li><a class="dropdown-item" href="articles/hrrt-scrubbing.html">Scrubbing human reads before an SRA upload</a></li>
     <li><a class="dropdown-item" href="articles/microbe-workflow.html">Preparing an SRA submission of bacterial isolate genomes</a></li>
   </ul>
 </li>
@@ -73,6 +74,8 @@
 <code><a href="reference/lims_timeline.html">lims_timeline()</a></code>, to plot a cohort’s sampling timeline: one row per subject, one point per collection event or aliquot</li>
 <li>
 <code><a href="reference/lims_heatmap.html">lims_heatmap()</a></code>, to plot counts of aliquots, collection events, subjects and more across any two levels (e.g. subjects by sample type), optionally in panels by study, subject or sample type</li>
+<li>
+<code><a href="reference/setup_conda_hrrt.html">setup_conda_hrrt()</a></code>, <code><a href="reference/document_conda_hrrt.html">document_conda_hrrt()</a></code> and <code><a href="reference/hrrt_local.html">hrrt_local()</a></code>, to mask human reads in local metagenomic FASTQ files with NCBI’s <a href="https://github.com/ncbi/sra-human-scrubber" class="external-link">Human Read Removal Tool</a> before an SRA upload (Linux on x86-64 only)</li>
 <li>
 <code><a href="reference/prepare_sra_metadata.html">prepare_sra_metadata()</a></code>, to output BioSample and SRA metadata tables, based on a directory containing sequence files and the LIMS system report matching the sequence filenames</li>
 </ul>

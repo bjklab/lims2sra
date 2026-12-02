@@ -22,6 +22,13 @@ It includes:
   to plot counts of aliquots, collection events, subjects and more
   across any two levels (e.g. subjects by sample type), optionally in
   panels by study, subject or sample type
+- [`setup_conda_hrrt()`](https://bjklab.github.io/lims2sra/reference/setup_conda_hrrt.md),
+  [`document_conda_hrrt()`](https://bjklab.github.io/lims2sra/reference/document_conda_hrrt.md)
+  and
+  [`hrrt_local()`](https://bjklab.github.io/lims2sra/reference/hrrt_local.md),
+  to mask human reads in local metagenomic FASTQ files with NCBI’s
+  [Human Read Removal Tool](https://github.com/ncbi/sra-human-scrubber)
+  before an SRA upload (Linux on x86-64 only)
 - [`prepare_sra_metadata()`](https://bjklab.github.io/lims2sra/reference/prepare_sra_metadata.md),
   to output BioSample and SRA metadata tables, based on a directory
   containing sequence files and the LIMS system report matching the

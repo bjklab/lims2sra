@@ -13,5 +13,7 @@
 
 - [Preparing an SRA submission of human
   metagenomes](https://bjklab.github.io/lims2sra/articles/metagenome-workflow.md):
+- [Scrubbing human reads before an SRA
+  upload](https://bjklab.github.io/lims2sra/articles/hrrt-scrubbing.md):
 - [Preparing an SRA submission of bacterial isolate
   genomes](https://bjklab.github.io/lims2sra/articles/microbe-workflow.md):

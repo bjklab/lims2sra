@@ -27,6 +27,21 @@ tables for an NCBI SRA submission.
 - [`prepare_sra_metadata()`](https://bjklab.github.io/lims2sra/reference/prepare_sra_metadata.md)
   : Prepare NCBI BioSample and SRA metadata from a biobank sample report
 
+## Scrub human reads
+
+Mask human reads in local metagenomic FASTQ files with NCBI’s Human Read
+Removal Tool (HRRT) before an SRA upload, in a conda environment. Linux
+on x86-64 only.
+
+- [`setup_conda_hrrt()`](https://bjklab.github.io/lims2sra/reference/setup_conda_hrrt.md)
+  : Set up a conda environment for human read scrubbing
+- [`document_conda_hrrt()`](https://bjklab.github.io/lims2sra/reference/document_conda_hrrt.md)
+  : Document the human read scrubbing conda environment
+- [`hrrt_local()`](https://bjklab.github.io/lims2sra/reference/hrrt_local.md)
+  : Scrub human reads from local paired-end FASTQ files
+- [`conda_bin()`](https://bjklab.github.io/lims2sra/reference/conda_bin.md)
+  : Locate the conda executable
+
 ## BioSample templates
 
 The column layouts of the NCBI BioSample packages that
@@ -38,7 +53,7 @@ prepare_sra_metadata() writes.
 
 ## Example data
 
-Made-up LIMS sample reports, installed with the package.
+Subsets of two LabVantage sample reports, installed with the package.
 
 - [`lims_example()`](https://bjklab.github.io/lims2sra/reference/lims_example.md)
   : Paths to the example LIMS reports installed with lims2sra
