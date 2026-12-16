@@ -40,6 +40,24 @@ vignettes on each.
 The *lims2sra* package has been used to support multiple submissions to
 the NCBI SRA.
 
+## Installation
+
+Install *lims2sra* from GitHub with [pak](https://pak.r-lib.org/), which
+also installs its dependencies:
+
+``` r
+
+# install.packages("pak")
+pak::pak("bjklab/lims2sra")
+```
+
+Or install it with the rest of the
+[kmerverse](https://github.com/bjklab/kmerverse), at versions known to
+work together, with `pak::pak("bjklab/kmerverse")`.
+
+pak does not build the vignettes, so read them on the [package
+website](https://bjklab.github.io/lims2sra/articles/).
+
 ## Example Workflow
 
 ``` r
