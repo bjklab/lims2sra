@@ -1,5 +1,9 @@
 # lims2sra
 
+*lims2sra* is part of the
+[kmerverse](https://bjklab.github.io/kmerverse/), a set of packages for
+microbiome science, molecular epidemiology and microbial genomics.
+
 ## Package Design
 
 The *lims2sra* package works with common-format LIMS sample reports (one
