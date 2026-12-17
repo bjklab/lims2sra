@@ -1,5 +1,9 @@
-lims2sra
-================
+
+# lims2sra <a href="https://bjklab.github.io/kmerverse/"><img src="man/figures/logo.png" align="right" height="139" alt="Part of the kmerverse" /></a>
+
+*lims2sra* is part of the
+[kmerverse](https://bjklab.github.io/kmerverse/), a set of packages for
+microbiome science, molecular epidemiology and microbial genomics.
 
 ## Package Design
 
